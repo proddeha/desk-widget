@@ -1,43 +1,147 @@
-# Γραφείο
+# Desk Widget: ESP32 standing desk controller with a Windows widget
 
-Έλεγχος ηλεκτρικού γραφείου από τον υπολογιστή, μέσω WiFi.
+[![Latest release](https://img.shields.io/github/v/release/proddeha/desk-widget)](https://github.com/proddeha/desk-widget/releases/latest)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
+![ESP32](https://img.shields.io/badge/ESP32-Arduino-E7352C)
+![.NET MAUI](https://img.shields.io/badge/.NET-MAUI-512BD4)
 
-- **`DeskWidget/`**: το widget για Windows (.NET MAUI)
-- **`desk_controller/`**: ο κώδικας του ESP32 που κινεί το γραφείο
+**Raise and lower your sit-stand desk from your PC.** An ESP32 replaces the desk's control box, and a small always-on-top widget gives you the height, up and down, a big stop button and named presets. It all runs on your own WiFi: no cloud, no account, no subscription.
 
-## Εγκατάσταση σε υπολογιστή
+![Windows widget for an ESP32 standing desk, with height, up and down arrows, stop button and Sitting, Standing and Drawing presets](docs/widget.png)
 
-1. Κατέβασε το `DeskWidget-win-x64.zip` από τα [Releases](../../releases/latest).
-2. Αποσυμπίεσέ το σε μόνιμη θέση, π.χ. `D:\DeskWidget`.
-3. Άνοιξε το `DeskWidget.exe`. Θέλει Windows 10 (2004) ή 11, 64-bit, και καμία άλλη εγκατάσταση.
-4. Στο γρανάζι άναψε το «Άνοιγμα μαζί με τα Windows», αν το θέλεις.
+## Why you might want it
 
-Το πρόγραμμα δεν έχει ψηφιακή υπογραφή, οπότε την πρώτη φορά τα Windows ίσως δείξουν προειδοποίηση.
+- **Your desk's control box died, or never had memory.** An ESP32 and a motor driver take its place.
+- **You keep forgetting to stand up.** One click or one hotkey, and the desk moves while you keep working.
+- **You want something you can change.** Readable Arduino code, a C# app and a plain HTTP API.
 
-Ο υπολογιστής πρέπει να είναι στο ίδιο WiFi με το ESP32. Το widget ψάχνει το `grafeio.local`. Αν δεν το βρει, γράψε την IP του στο γρανάζι.
+## Features
 
-Οι μνήμες και οι ρυθμίσεις μένουν στον κάθε υπολογιστή, στο `%LOCALAPPDATA%\DeskWidget`. Για να τις μεταφέρεις, αντέγραψε αυτόν τον φάκελο.
+**Windows widget**
+- Compact bar that stays on top, drags anywhere and expands with a click
+- Up to 20 named height presets
+- Global hotkeys: `Ctrl+Alt+Shift+1` to `9` for presets, `Ctrl+Alt+Shift+0` to stop
+- Arrows move the desk only while you hold them
+- Tray icon, start with Windows, no installer and no .NET to install
 
-## Χρήση
+**ESP32 firmware**
+- Built-in web page, so any phone on your WiFi can control the desk without an app
+- Physical up and down buttons and a 4-digit TM1637 height display
+- Collision detection with adjustable sensitivity: stops and backs off
+- Stall detection: stops if the motor is powered but the hall sensor sees no movement
+- Motor duty-cycle limit of 2 minutes on, 18 minutes off
+- Stops by itself if the connection drops while you hold a button
+- Adjustable height limits, lock, cm or inches
 
-- **▲/▼**: κινείται όσο κρατάς. **Στοπ**: σταματάει αμέσως.
-- **Μνήμες**: γράψε όνομα και πάτα +. Κλικ σε μνήμη πάει εκεί, δεύτερο κλικ όσο κινείται σταματάει.
-- **Ctrl+Alt+Shift+1 έως 9**: μνήμες. **Ctrl+Alt+Shift+0**: στοπ.
+## Quick start
 
-## Κώδικας ESP32
+### 1. Install the widget
 
-Πλακέτα ESP32 DevKitC, Arduino-ESP32 core 3.x, βιβλιοθήκη TM1637 του Avishay Orpaz.
+1. Download [**DeskWidget-win-x64.zip**](https://github.com/proddeha/desk-widget/releases/latest/download/DeskWidget-win-x64.zip).
+2. Unzip it somewhere permanent, such as `C:\Tools\DeskWidget`.
+3. Run `DeskWidget.exe`. You need 64-bit Windows 11, or Windows 10 version 2004 or later.
 
-1. Αντέγραψε το `wifi_config.example.h` ως `wifi_config.h` και γράψε το WiFi σου.
-2. Άνοιξε το `desk_controller.ino` στο Arduino IDE, διάλεξε «ESP32 Dev Module» και τη θύρα, και πάτα Upload.
-3. Αν γράψει «Wrong boot mode», κράτα πατημένο το BOOT της πλακέτας όσο γράφει «Connecting...».
+The app is not code-signed, so Windows may show a warning the first time.
 
-**Ποτέ USB και εξωτερικά 5V μαζί στο ESP32.** Μετά τη σύνδεση μοτέρ και αισθητήρα κάνε reset πριν χρησιμοποιήσεις μνήμες.
+The widget looks for the desk at `grafeio.local` (*grafeio* is Greek for desk). If it can't find it, open the gear menu and type the ESP32's IP address.
 
-Ο έλεγχος δεν έχει PIN: όποιος είναι στο ίδιο WiFi μπορεί να κινήσει το γραφείο.
+### 2. Flash the ESP32
 
-## Build του widget
+1. In `desk_controller/`, copy `wifi_config.example.h` to `wifi_config.h` and fill in your 2.4 GHz WiFi. Git ignores that file.
+2. In the Arduino IDE, install the **esp32** boards package (3.x) and the **TM1637** library by Avishay Orpaz.
+3. Open `desk_controller.ino`, choose **ESP32 Dev Module** and upload.
+4. If you see `Wrong boot mode detected`, hold the **BOOT** button while it says `Connecting...`.
+
+If the ESP32 can't join your WiFi, it opens its own network called `Grafeio`, where you can enter the details from your phone.
+
+> [!WARNING]
+> Never connect USB and an external 5 V supply to the ESP32 at the same time.
+
+### 3. Home the desk
+
+Run a reset from the gear menu once the motor and hall sensor are connected. The desk goes all the way down to find its zero. Do this before you save any presets.
+
+## Hardware
+
+Designed for the **SONGMICS LSD026**, a single-motor desk with a two-channel hall sensor. Other desks with one brushed DC motor and the same kind of sensor should be adaptable: set the travel with `min` and `max`, and calibrate with `cal`.
+
+| Part | ESP32 pin |
+|---|---|
+| Cytron MD13S motor driver, PWM | 25 |
+| Cytron MD13S motor driver, DIR | 26 |
+| Hall sensor H1 / H2 | 19 / 18 |
+| Up / down button (to GND) | 32 / 33 |
+| TM1637 display, CLK / DIO | 22 / 21 |
+| Buzzer (optional) | 13 |
+
+For setup and calibration, open the serial monitor at 115200 baud and type `help`.
+
+## HTTP API
+
+Anything that can open a URL can move the desk: a script, a macro pad or your home automation.
+
+```
+http://grafeio.local/api/c?c=goto&mm=1100
+```
+
+| Command | What it does |
+|---|---|
+| `c=ping` | Returns the status only |
+| `c=goto&mm=1100` | Goes to a height in millimetres, within the limits |
+| `c=hold&d=1` | Moves up, or down with `d=-1`. Repeat every 150 ms to keep moving |
+| `c=stop` | Stops |
+| `c=go&i=0` | Goes to one of the 4 presets stored on the ESP32 (0 to 3) |
+| `c=save&i=0` | Stores the current height in that preset |
+| `c=home` | Finds the zero by going all the way down |
+| `c=lock` | Locks or unlocks movement |
+
+Every call returns JSON with the height, limits, error code and whether the desk is moving.
+
+## Project status
+
+This is a new project, so here is exactly where it stands:
+
+- The firmware runs on a real ESP32, and the widget connects to it over WiFi.
+- Movement, stopping, homing and collisions have been tested in a simulation that runs the firmware code on a PC.
+- **It has not driven a real desk yet.** The first build is in progress.
+- The widget and the phone page are in Greek for now. The buttons are mostly icons.
+
+## Safety
+
+A standing desk can crush things. On first run, start with short moves and keep a hand on the power plug.
+
+There is no PIN. Anyone on your WiFi can move the desk, so don't expose the ESP32 to the internet.
+
+## FAQ
+
+**Will it work with my standing desk?**
+If it has one brushed DC motor and a two-channel hall sensor, probably, with calibration. Desks with two motors need changes to the code.
+
+**Does it need the internet?**
+No. The PC and the ESP32 only need to be on the same network.
+
+**Can I control the desk from my phone?**
+Yes. Open `http://grafeio.local` in the phone's browser.
+
+**Where are my presets stored?**
+In `%LOCALAPPDATA%\DeskWidget` on each PC. Copy that folder to move them.
+
+## Build from source
+
+You need the .NET 10 SDK or later with the MAUI workload.
 
 ```
 dotnet publish DeskWidget/Desk.Widget -c Release -f net10.0-windows10.0.19041.0 -o DeskWidget-win-x64
 ```
+
+| Folder | Contents |
+|---|---|
+| `desk_controller/` | ESP32 firmware (Arduino) |
+| `DeskWidget/Desk.Core/` | Desk communication and presets, shared code in C# |
+| `DeskWidget/Desk.Widget/` | The Windows widget (.NET MAUI) |
+
+## Contributing
+
+Issues and pull requests are welcome, especially reports from other desk models and translations.
+
+If this helps you, a ⭐ makes it easier for others with the same desk to find it.
