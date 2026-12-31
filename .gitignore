@@ -1,0 +1,9 @@
+# Κωδικοί: δεν ανεβαίνουν ποτέ
+wifi_config.h
+
+bin/
+obj/
+build/
+.vs/
+.claude/
+*.user

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Desk.Widget.App">
+  <Application.Resources>
+    <Color x:Key="SurfaceL">#FAFAFA</Color><Color x:Key="SurfaceD">#262626</Color>
+    <Color x:Key="TextL">#1B1B1B</Color><Color x:Key="TextD">#F3F3F3</Color>
+    <Color x:Key="SoftL">#5C5C5C</Color><Color x:Key="SoftD">#B4B4B4</Color>
+    <Color x:Key="ButtonL">#ECECEC</Color><Color x:Key="ButtonD">#383838</Color>
+    <Color x:Key="HoverL">#E0E0E0</Color><Color x:Key="HoverD">#454545</Color>
+    <Color x:Key="PressL">#CFCFCF</Color><Color x:Key="PressD">#565656</Color>
+    <Color x:Key="StopL">#C42B2B</Color><Color x:Key="StopD">#C93A3A</Color>
+    <Color x:Key="StopHover">#AD2020</Color><Color x:Key="StopPress">#8F1717</Color>
+    <Color x:Key="WarnL">#8A3B00</Color><Color x:Key="WarnD">#FFB86B</Color>
+
+    <Style TargetType="Label">
+      <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextL}, Dark={StaticResource TextD}}" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style TargetType="Button" ApplyToDerivedTypes="True">
+      <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextL}, Dark={StaticResource TextD}}" />
+      <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ButtonL}, Dark={StaticResource ButtonD}}" />
+      <Setter Property="BorderWidth" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="MinimumHeightRequest" Value="0" />
+      <Setter Property="MinimumWidthRequest" Value="0" />
+      <Setter Property="VisualStateManager.VisualStateGroups">
+        <VisualStateGroupList>
+          <VisualStateGroup x:Name="CommonStates">
+            <VisualState x:Name="Normal" />
+            <VisualState x:Name="PointerOver">
+              <VisualState.Setters>
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource HoverL}, Dark={StaticResource HoverD}}" />
+              </VisualState.Setters>
+            </VisualState>
+            <VisualState x:Name="Pressed">
+              <VisualState.Setters>
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PressL}, Dark={StaticResource PressD}}" />
+              </VisualState.Setters>
+            </VisualState>
+          </VisualStateGroup>
+        </VisualStateGroupList>
+      </Setter>
+    </Style>
+    <Style x:Key="Icon" TargetType="Button" ApplyToDerivedTypes="True" BasedOn="{StaticResource Microsoft.Maui.Controls.Button}">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BackgroundColor" Value="Transparent" />
+    </Style>
+    <Style x:Key="Stop" TargetType="Button" BasedOn="{StaticResource Microsoft.Maui.Controls.Button}">
+      <Setter Property="TextColor" Value="White" />
+      <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource StopL}, Dark={StaticResource StopD}}" />
+      <Setter Property="VisualStateManager.VisualStateGroups">
+        <VisualStateGroupList>
+          <VisualStateGroup x:Name="CommonStates">
+            <VisualState x:Name="Normal" />
+            <VisualState x:Name="PointerOver"><VisualState.Setters><Setter Property="BackgroundColor" Value="{StaticResource StopHover}" /></VisualState.Setters></VisualState>
+            <VisualState x:Name="Pressed"><VisualState.Setters><Setter Property="BackgroundColor" Value="{StaticResource StopPress}" /></VisualState.Setters></VisualState>
+          </VisualStateGroup>
+        </VisualStateGroupList>
+      </Setter>
+    </Style>
+  </Application.Resources>
+</Application>

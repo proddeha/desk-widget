@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Για το κινητό προστίθεται εδώ το net10.0-android, με δική του οθόνη -->
+    <TargetFrameworks>net10.0-windows10.0.19041.0</TargetFrameworks>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Desk.Widget</RootNamespace>
+    <AssemblyName>DeskWidget</AssemblyName>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationTitle>Γραφείο</ApplicationTitle>
+    <ApplicationId>gr.grafeio.deskwidget</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- Το .NET μπαίνει μέσα στο πρόγραμμα, για να ανοίγει σε υπολογιστή που δεν το έχει -->
+    <SelfContained>true</SelfContained>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SatelliteResourceLanguages>en;el</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Update="Microsoft.NETCore.App" RuntimeFrameworkVersion="$(NetPatch)" Condition="'$(NetPatch)' != ''" />
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.80" />
+    <ProjectReference Include="..\Desk.Core\Desk.Core.csproj" />
+  </ItemGroup>
+</Project>
