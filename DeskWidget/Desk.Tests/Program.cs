@@ -5,11 +5,12 @@ using System.Globalization;
 using Desk.Core;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("el-GR");
+Greek = true;
 var vdesk = args[0];
 var failed = 0;
 void Check(string what, bool ok, object? got = null) { if (!ok) Interlocked.Increment(ref failed); Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {what}{(ok ? "" : $"   got: {got}")}"); }
 
-Status(); Hosts(); Memories();
+Status(); Hosts(); Memories(); Settings();
 var port = 8800;
 await Task.WhenAll(new (string Name, Func<World, Task> Test, double Mm, bool Homed)[]
 {
@@ -97,6 +98,15 @@ void Status()
     Check("json: old firmware", DeskStatus.TryParse("{\"h\":\"72\",\"homed\":false,\"inch\":false,\"err\":0,\"hot\":false,\"locked\":false,\"moving\":false,\"sens\":5,\"ip\":\"1.2.3.4\",\"mem\":[]}") is { Mm: null, ShortHeight: "72" });
     foreach (var bad in new[] { null, "", "x", "[]", "1", "{}", "{\"homed\":1,\"moving\":false}", "{\"homed\":true" }) Check($"json: rejects {bad ?? "null"}", DeskStatus.TryParse(bad) is null);
     Check("json: odd types survive", DeskStatus.TryParse("{\"homed\":true,\"moving\":false,\"mm\":\"9\",\"err\":1e99,\"ip\":5}") is { Mm: null, Error: 0, Ip: "" });
+}
+void Settings()
+{
+    var f = Path.Combine(Directory.CreateTempSubdirectory("desk").FullName, "settings.json");
+    File.WriteAllText(f, "{\"Host\":\"192.168.2.31\",\"Hotkeys\":false,\"X\":10,\"Y\":20}");      // όπως το άφηνε η έκδοση 1.0
+    var s = AppSettings.Load(f); Check("settings: 1.0 file opens in the tray", s is { Host: "192.168.2.31", Hotkeys: false, X: 10, Bar: false, Language: null });
+    s.Bar = true; s.Language = "en"; Check("settings: saved", s.Save(f) && AppSettings.Load(f) is { Bar: true, Language: "en", Y: 20 });
+    Check("language: greek", T("α", "a") == "α"); Greek = false; Check("language: english", T("α", "a") == "a"); Greek = true;
+    Directory.Delete(Path.GetDirectoryName(f)!, true);
 }
 void Hosts()
 {

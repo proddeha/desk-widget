@@ -10,7 +10,10 @@ using WinWindow = Microsoft.UI.Xaml.Window;
 
 namespace Desk.Widget;
 
-/// <summary>Ό,τι κάνει το παράθυρο widget: πάντα μπροστά, χωρίς πλαίσιο, εικονίδιο δίπλα στο ρολόι, συντομεύσεις, εκκίνηση με τα Windows.</summary>
+/// <summary>
+/// Ό,τι κάνει το παράθυρο widget: χωρίς πλαίσιο, εικονίδιο δίπλα στο ρολόι, συντομεύσεις, εκκίνηση με τα Windows.
+/// Κανονικά (docked) είναι κρυμμένο, ανοίγει πάνω από το εικονίδιο και κρύβεται μόλις κάνεις κλικ αλλού. Αλλιώς είναι μπάρα πάντα μπροστά.
+/// </summary>
 internal sealed class DeskWindow
 {
     const int Margin = 16, DragThreshold = 5;
@@ -25,11 +28,16 @@ internal sealed class DeskWindow
     readonly nint _icon;
     double _compactWidth, _compactHeight, _width, _height;   // σε μονάδες ανεξάρτητες από την ανάλυση
     PointInt32? _compact;             // πάνω αριστερή γωνία της μαζεμένης μπάρας, σε pixel
-    bool _growLeft, _growUp, _dragging, _started, _exiting, _trayShown;
-    string _tooltip = "Γραφείο";
+    PointInt32? _anchor;              // το εικονίδιο πάνω από το οποίο άνοιξε
+    readonly List<UIElement> _clickable = [];
+    bool _growLeft, _growUp, _dragging, _started, _exiting, _trayShown, _docked, _wanted, _closedByThisClick;
+    long _leftAt = long.MinValue / 2, _shownAt = long.MinValue / 2;
+    string _tooltip = T("Γραφείο", "Desk");
+
+    public bool IsHidden => !_app.IsVisible;
 
     public event Action<int, int>? Moved;
-    public event Action? LostFocus, StopRequested, ExitRequested;
+    public event Action? LostFocus, Hidden, StopRequested, ExitRequested;
     public event Action<int>? HotkeyPressed;
 
     DeskWindow(WinWindow window)
@@ -39,13 +47,28 @@ internal sealed class DeskWindow
         _app = window.AppWindow;
         RemoveTitleBar();
         _app.MoveAndResize(new RectInt32(-32000, -32000, 300, 60));      // κρυφό μέχρι να ξέρουμε θέση και μέγεθος
-        _app.IsShownInSwitchers = false;
+        HideFromTaskbar();
         _app.Closing += (_, e) => { if (_exiting) return; e.Cancel = true; Hide(); };   // Alt+F4: πάει δίπλα στο ρολόι
-        window.Activated += (_, e) => { if (e.WindowActivationState == WindowActivationState.Deactivated) LostFocus?.Invoke(); };
+        window.Activated += (_, e) =>
+        {
+            if (e.WindowActivationState != WindowActivationState.Deactivated) return;
+            LostFocus?.Invoke();
+            if (!_docked || !_started || !_app.IsVisible) return;
+            // Η λίστα με τα κρυμμένα εικονίδια, καθώς κλείνει, παίρνει την εστίαση από το παράθυρο που μόλις άνοιξε
+            if (Environment.TickCount64 - _shownAt < 300) { window.DispatcherQueue.TryEnqueue(() => SetForegroundWindow(_hwnd)); return; }
+            _leftAt = Environment.TickCount64;
+            Hide();
+        };
         _icon = LoadImage(0, Path.Combine(AppContext.BaseDirectory, "appicon.ico"), ImageIcon, GetSystemMetrics(SmallIconWidth), GetSystemMetrics(SmallIconHeight), LoadFromFile);
         _proc = OnMessage;
         SetWindowSubclass(_hwnd, _proc, 1, 0);
         ShowTray();
+    }
+
+    void HideFromTaskbar()
+    {
+        try { _app.IsShownInSwitchers = false; }
+        catch (Exception e) when (e is NotImplementedException or COMException) { }      // δεν έχει ανοίξει ακόμα ο Explorer: ξαναγίνεται στο TaskbarCreated
     }
 
     void RemoveTitleBar()
@@ -86,14 +109,24 @@ internal sealed class DeskWindow
     }
 
     // ---------- θέση και μέγεθος ----------
-    public void Start(int? x, int? y, double compactWidth, double compactHeight)
+    public void Start(int? x, int? y, double compactWidth, double compactHeight, bool docked)
     {
         (_compactWidth, _compactHeight) = (compactWidth, compactHeight);
         _compact = x is { } px && y is { } py ? new PointInt32(px, py) : null;
         _started = true;
         RemoveTitleBar();
         RemoveMauiTitle();
-        Resize(compactWidth, compactHeight);
+        if (docked && StartsQuiet && !_wanted) _app.Hide();      // πριν μπει στην οθόνη, για να μην αναβοσβήσει
+        SetDocked(docked);
+        if (docked && _app.IsVisible) Show();
+    }
+
+    public void SetDocked(bool docked)
+    {
+        _docked = docked;
+        _anchor = null;
+        foreach (var view in _clickable) view.IsTabStop = !docked;
+        Place();
     }
 
     public void Resize(double width, double height)
@@ -107,6 +140,7 @@ internal sealed class DeskWindow
         var scale = GetDpiForWindow(_hwnd) / 96.0;
         var small = Pixels(_compactWidth, _compactHeight, scale);
         var size = Pixels(_width, _height, scale);
+        if (_docked) { Dock(size); return; }
 
         var area = _compact is { } c
             ? DisplayArea.GetFromPoint(new PointInt32(c.X + small.Width / 2, c.Y + small.Height / 2), DisplayAreaFallback.Nearest).WorkArea
@@ -119,6 +153,23 @@ internal sealed class DeskWindow
         _growLeft = at.X + small.Width / 2 > area.X + area.Width / 2;
         _growUp = at.Y + small.Height / 2 > area.Y + area.Height / 2;
         var to = Inside(new PointInt32(_growLeft ? at.X + small.Width - size.Width : at.X, _growUp ? at.Y + small.Height - size.Height : at.Y), size, area);
+        _app.MoveAndResize(new RectInt32(to.X, to.Y, size.Width, size.Height));
+    }
+
+    /// <summary>Πάνω από το εικονίδιο, σε όποια πλευρά της οθόνης κι αν είναι η γραμμή εργασιών.</summary>
+    void Dock(SizeInt32 size)
+    {
+        if (_anchor is not { } icon)
+        {
+            var id = new NotifyIconId { Size = Marshal.SizeOf<NotifyIconId>(), Window = _hwnd, Id = 1 };
+            var corner = DisplayArea.Primary.OuterBounds;
+            _anchor = icon = ShellNotifyIconGetRect(ref id, out var r) == 0
+                ? new PointInt32((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2)
+                : new PointInt32(corner.X + corner.Width, corner.Y + corner.Height);
+        }
+        var area = DisplayArea.GetFromPoint(icon, DisplayAreaFallback.Nearest).WorkArea;
+        var room = new RectInt32(area.X + Margin, area.Y + Margin, area.Width - 2 * Margin, area.Height - 2 * Margin);
+        var to = Inside(new PointInt32(icon.X - size.Width / 2, icon.Y > area.Y + area.Height / 2 ? area.Y + area.Height : area.Y), size, room);
         _app.MoveAndResize(new RectInt32(to.X, to.Y, size.Width, size.Height));
     }
 
@@ -136,12 +187,14 @@ internal sealed class DeskWindow
 
         if (clicked is not null)
         {
-            view.IsTabStop = view.UseSystemFocusVisuals = true;      // ανοίγει και με το πληκτρολόγιο
-            view.KeyDown += (_, e) => { if (e.Key is Windows.System.VirtualKey.Enter or Windows.System.VirtualKey.Space) { e.Handled = true; clicked(); } };
+            view.UseSystemFocusVisuals = true;
+            view.IsTabStop = !_docked;      // ανοίγει και με το πληκτρολόγιο
+            _clickable.Add(view);
+            view.KeyDown += (_, e) => { if (!_docked && e.Key is Windows.System.VirtualKey.Enter or Windows.System.VirtualKey.Space) { e.Handled = true; clicked(); } };
         }
         view.PointerPressed += (_, e) =>
         {
-            if (!e.GetCurrentPoint(view).Properties.IsLeftButtonPressed || !GetCursorPos(out from)) return;
+            if (_docked || !e.GetCurrentPoint(view).Properties.IsLeftButtonPressed || !GetCursorPos(out from)) return;
             start = _app.Position;
             pressed = view.CapturePointer(e.Pointer);
         };
@@ -180,8 +233,21 @@ internal sealed class DeskWindow
         (int)Math.Ceiling(height * scale) + _app.Size.Height - _app.ClientSize.Height);
 
     // ---------- εμφάνιση ----------
-    void Show() { _app.Show(true); _window.Activate(); SetForegroundWindow(_hwnd); }
-    void Hide() { LostFocus?.Invoke(); _app.Hide(); }
+    const string QuietArgument = "--tray";
+    /// <summary>Άνοιξε μαζί με τα Windows, όχι από τον χρήστη: μένει κρυμμένο.</summary>
+    public static bool StartsQuiet { get; } = Environment.GetCommandLineArgs().Contains(QuietArgument);
+
+    void Show()
+    {
+        _wanted = true;
+        if (!_started) return;
+        if (_docked) { _anchor = null; Place(); }
+        _shownAt = Environment.TickCount64;
+        _app.Show(true);
+        _window.Activate();
+        SetForegroundWindow(_hwnd);
+    }
+    public void Hide() { LostFocus?.Invoke(); _app.Hide(); Hidden?.Invoke(); }
 
     public static void ShowRunningInstance()
     {
@@ -211,11 +277,11 @@ internal sealed class DeskWindow
 
     // ---------- εκκίνηση με τα Windows ----------
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "DeskWidget";
-    static string RunValue => $"\"{Environment.ProcessPath}\"";
-    public static bool Autostart
-    {
-        get { using var k = Registry.CurrentUser.OpenSubKey(RunKey); return k?.GetValue(RunName) is string v && v.Equals(RunValue, StringComparison.OrdinalIgnoreCase); }
-    }
+    static string OldRunValue => $"\"{Environment.ProcessPath}\"";      // έτσι την έγραφε η έκδοση 1.0
+    static string RunValue => $"{OldRunValue} {QuietArgument}";
+    static bool Runs(string value) { using var k = Registry.CurrentUser.OpenSubKey(RunKey); return k?.GetValue(RunName) is string v && v.Equals(value, StringComparison.OrdinalIgnoreCase); }
+    public static bool Autostart => Runs(RunValue) || Runs(OldRunValue);
+    public static void UpdateAutostart() { if (Runs(OldRunValue)) SetAutostart(true); }
     public static bool SetAutostart(bool on)
     {
         try
@@ -228,15 +294,26 @@ internal sealed class DeskWindow
     }
 
     // ---------- εικονίδιο δίπλα στο ρολόι ----------
-    void ShowTray() { var data = TrayData(); _trayShown = ShellNotifyIcon(TrayAdd, ref data); }
+    // Στο άνοιγμα των Windows ο Explorer μπορεί να αργήσει να απαντήσει, ενώ το εικονίδιο μπήκε: τότε πετυχαίνει το Modify
+    void ShowTray() { var data = TrayData(); _trayShown = ShellNotifyIcon(TrayAdd, ref data) || ShellNotifyIcon(TrayModify, ref data); }
 
     public void SetTooltip(string text)
     {
         if (text.Length > 127) text = text[..127];
-        if (text == _tooltip) return;
+        if (text == _tooltip && _trayShown) return;
         _tooltip = text;
+        if (!_trayShown) { ShowTray(); return; }      // χωρίς εικονίδιο δεν ανοίγει από πουθενά, οπότε ξαναδοκιμάζει
         var data = TrayData();
-        if (_trayShown) ShellNotifyIcon(TrayModify, ref data);
+        ShellNotifyIcon(TrayModify, ref data);
+    }
+
+    /// <summary>Ειδοποίηση των Windows, για όταν το παράθυρο είναι κρυμμένο.</summary>
+    public void Notify(string text)
+    {
+        if (!_trayShown) return;
+        var data = TrayData();
+        (data.Flags, data.InfoTitle, data.Info, data.InfoFlags) = (data.Flags | TrayInfo, T("Γραφείο", "Desk"), text, InfoWarning);
+        ShellNotifyIcon(TrayModify, ref data);
     }
 
     NotifyIconData TrayData() => new()
@@ -248,10 +325,10 @@ internal sealed class DeskWindow
     void ShowMenu()
     {
         var menu = CreatePopupMenu();
-        AppendMenu(menu, 0, 1, _app.IsVisible ? "Απόκρυψη" : "Εμφάνιση");
-        AppendMenu(menu, 0, 2, "Στοπ");
+        AppendMenu(menu, 0, 1, _app.IsVisible ? T("Απόκρυψη", "Hide") : T("Άνοιγμα", "Open"));
+        AppendMenu(menu, 0, 2, T("Στοπ", "Stop"));
         AppendMenu(menu, MenuSeparator, 0, null);
-        AppendMenu(menu, 0, 3, "Κλείσιμο");
+        AppendMenu(menu, 0, 3, T("Κλείσιμο", "Quit"));
         GetCursorPos(out var at);
         SetForegroundWindow(_hwnd);      // αλλιώς το μενού δεν κλείνει όταν κάνεις κλικ αλλού
         var choice = TrackPopupMenu(menu, MenuReturnCommand, at.X, at.Y, 0, _hwnd, 0);
@@ -267,25 +344,31 @@ internal sealed class DeskWindow
         if (message == HotkeyMessage) HotkeyPressed?.Invoke((int)w);
         else if (message == TrayCallback)
         {
-            if ((l & 0xFFFF) == LeftButtonUp) Toggle();
-            else if ((l & 0xFFFF) == RightButtonUp) ShowMenu();
+            var what = (int)(l & 0xFFFF);
+            // Το ίδιο το κλικ στο εικονίδιο παίρνει την εστίαση και κρύβει το ανοιχτό παράθυρο: δεν πρέπει να το ξανανοίξει
+            if (what == LeftButtonDown) _closedByThisClick = Environment.TickCount64 - _leftAt < 300;
+            else if (what == LeftButtonUp) { if (!_closedByThisClick) Toggle(); _closedByThisClick = false; }
+            else if (what == RightButtonUp) ShowMenu();
+            else if (what == NotificationClicked) Show();
         }
         else if (message == ShowMessage) Show();
-        else if (message == TaskbarCreated) ShowTray();       // ξεκίνησε ξανά ο Explorer
+        else if (message == TaskbarCreated) { HideFromTaskbar(); ShowTray(); }       // ξεκίνησε ξανά ο Explorer
         else if (message is DpiChanged or DisplayChanged && _started && !_dragging)
-            _window.DispatcherQueue.TryEnqueue(() => { if (!_dragging) Place(); });
+            _window.DispatcherQueue.TryEnqueue(() => { if (!_dragging) { if (message == DisplayChanged) _anchor = null; Place(); } });
         return DefSubclassProc(hwnd, message, w, l);
     }
 
     // ---------- Win32 ----------
     const uint HotkeyMessage = 0x0312, DpiChanged = 0x02E0, DisplayChanged = 0x007E, TrayCallback = 0x8001, HotkeyCtrlAltShiftNoRepeat = 0x4007;
-    const uint TrayAdd = 0, TrayModify = 1, TrayDelete = 2, TrayMessageIconTip = 7, MenuSeparator = 0x800, MenuReturnCommand = 0x100, ImageIcon = 1, LoadFromFile = 0x10;
-    const int LeftButtonUp = 0x0202, RightButtonUp = 0x0205, SmallIconWidth = 49, SmallIconHeight = 50, AnyProcess = -1;
+    const uint TrayAdd = 0, TrayModify = 1, TrayDelete = 2, TrayMessageIconTip = 7, TrayInfo = 0x10, InfoWarning = 2, MenuSeparator = 0x800, MenuReturnCommand = 0x100, ImageIcon = 1, LoadFromFile = 0x10;
+    const int LeftButtonDown = 0x0201, LeftButtonUp = 0x0202, NotificationClicked = 0x0405, RightButtonUp = 0x0205, SmallIconWidth = 49, SmallIconHeight = 50, AnyProcess = -1;
     const nint Broadcast = 0xFFFF;
     static readonly uint ShowMessage = RegisterWindowMessage("DeskWidget.Show"), TaskbarCreated = RegisterWindowMessage("TaskbarCreated");
 
     delegate nint SubclassProc(nint hwnd, uint message, nint w, nint l, nuint id, nuint data);
     [StructLayout(LayoutKind.Sequential)] struct CursorPoint { public int X, Y; }
+    [StructLayout(LayoutKind.Sequential)] struct IconRect { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] struct NotifyIconId { public int Size; public nint Window; public uint Id; public Guid Item; }
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     struct NotifyIconData
     {
@@ -298,6 +381,7 @@ internal sealed class DeskWindow
         public uint InfoFlags; public Guid Item; public nint BalloonIcon;
     }
     [DllImport("shell32.dll", EntryPoint = "Shell_NotifyIconW", CharSet = CharSet.Unicode)] static extern bool ShellNotifyIcon(uint what, ref NotifyIconData data);
+    [DllImport("shell32.dll", EntryPoint = "Shell_NotifyIconGetRect")] static extern int ShellNotifyIconGetRect(ref NotifyIconId id, out IconRect rect);
     [DllImport("comctl32.dll")] static extern bool SetWindowSubclass(nint hwnd, SubclassProc proc, nuint id, nuint data);
     [DllImport("comctl32.dll")] static extern nint DefSubclassProc(nint hwnd, uint message, nint w, nint l);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern uint RegisterWindowMessage(string name);

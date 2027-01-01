@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1630 1180" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Wiring diagram of the ESP32 standing desk controller</title>
+<desc id="d">A 29 volt desk power supply feeds a Cytron MD13S motor driver and an LM2596 converter through a fuse and two bridge rectifiers. An ESP32 drives the MD13S and reads the motor's hall sensor, two buttons and a TM1637 display.</desc>
+<rect width="1630" height="1180" rx="16" fill="#fff"/>
+<g fill="none" stroke-linejoin="round">
+<path d="M150,550 L1580,550" stroke="#8E24AA" stroke-width="8" stroke-linecap="round"/>
+<path d="M150,505 L1580,505" stroke="#37474F" stroke-width="8" stroke-linecap="round"/>
+<path d="M150,460 L1580,460" stroke="#E06000" stroke-width="8" stroke-linecap="round"/>
+<path d="M240,130 L310,130" stroke="#fff" stroke-width="10"/><path d="M240,130 L310,130" stroke="#C62828" stroke-width="4"/>
+<path d="M420,130 L480,130" stroke="#fff" stroke-width="10"/><path d="M420,130 L480,130" stroke="#C62828" stroke-width="4"/>
+<path d="M590,130 L650,130" stroke="#fff" stroke-width="10"/><path d="M590,130 L650,130" stroke="#C62828" stroke-width="4"/>
+<path d="M760,130 L1040,130" stroke="#fff" stroke-width="10"/><path d="M760,130 L1040,130" stroke="#C62828" stroke-width="4"/>
+<path d="M240,200 L1040,200" stroke="#fff" stroke-width="10"/><path d="M240,200 L1040,200" stroke="#37474F" stroke-width="4"/>
+<path d="M870,130 L870,370 L790,370" stroke="#fff" stroke-width="10"/><path d="M870,130 L870,370 L790,370" stroke="#C62828" stroke-width="4"/>
+<path d="M835,200 L835,310 L790,310" stroke="#fff" stroke-width="10"/><path d="M835,200 L835,310 L790,310" stroke="#37474F" stroke-width="4"/>
+<path d="M590,310 L520,310 L520,460" stroke="#fff" stroke-width="10"/><path d="M590,310 L520,310 L520,460" stroke="#E06000" stroke-width="4"/>
+<path d="M590,370 L555,370 L555,505" stroke="#fff" stroke-width="10"/><path d="M590,370 L555,370 L555,505" stroke="#37474F" stroke-width="4"/>
+<path d="M1270,130 L1420,130" stroke="#fff" stroke-width="10"/><path d="M1270,130 L1420,130" stroke="#6D4C41" stroke-width="4"/>
+<path d="M1270,200 L1420,200" stroke="#fff" stroke-width="10"/><path d="M1270,200 L1420,200" stroke="#6D4C41" stroke-width="4"/>
+<path d="M1040,265 L1010,265 L1010,505" stroke="#fff" stroke-width="10"/><path d="M1040,265 L1010,265 L1010,505" stroke="#37474F" stroke-width="4"/>
+<path d="M1040,300 L975,300 L975,640" stroke="#fff" stroke-width="10"/><path d="M1040,300 L975,300 L975,640" stroke="#1565C0" stroke-width="4"/>
+<path d="M1040,335 L935,335 L935,640" stroke="#fff" stroke-width="10"/><path d="M1040,335 L935,335 L935,640" stroke="#1565C0" stroke-width="4"/>
+<path d="M1420,240 L1385,240 L1385,460" stroke="#fff" stroke-width="10"/><path d="M1420,240 L1385,240 L1385,460" stroke="#E06000" stroke-width="4"/>
+<path d="M1420,275 L1355,275 L1355,505" stroke="#fff" stroke-width="10"/><path d="M1420,275 L1355,275 L1355,505" stroke="#37474F" stroke-width="4"/>
+<path d="M1420,310 L1325,310 L1325,730 L1020,730" stroke="#fff" stroke-width="10"/><path d="M1420,310 L1325,310 L1325,730 L1020,730" stroke="#2E7D32" stroke-width="4"/>
+<path d="M1420,345 L1295,345 L1295,775 L1020,775" stroke="#fff" stroke-width="10"/><path d="M1420,345 L1295,345 L1295,775 L1020,775" stroke="#2E7D32" stroke-width="4"/>
+<path d="M1420,550 L1420,590" stroke="#fff" stroke-width="10"/><path d="M1420,550 L1420,590" stroke="#8E24AA" stroke-width="4"/>
+<path d="M1420,660 L1420,730 L1325,730" stroke="#fff" stroke-width="10"/><path d="M1420,660 L1420,730 L1325,730" stroke="#2E7D32" stroke-width="4"/>
+<path d="M1480,550 L1480,590" stroke="#fff" stroke-width="10"/><path d="M1480,550 L1480,590" stroke="#8E24AA" stroke-width="4"/>
+<path d="M1480,660 L1480,775 L1295,775" stroke="#fff" stroke-width="10"/><path d="M1480,660 L1480,775 L1295,775" stroke="#2E7D32" stroke-width="4"/>
+<path d="M700,640 L700,550" stroke="#fff" stroke-width="10"/><path d="M700,640 L700,550" stroke="#8E24AA" stroke-width="4"/>
+<path d="M770,640 L770,505" stroke="#fff" stroke-width="10"/><path d="M770,640 L770,505" stroke="#37474F" stroke-width="4"/>
+<path d="M840,640 L840,460" stroke="#fff" stroke-width="10"/><path d="M840,640 L840,460" stroke="#E06000" stroke-width="4" stroke-dasharray="10 7"/>
+<path d="M640,745 L500,745" stroke="#fff" stroke-width="10"/><path d="M640,745 L500,745" stroke="#00798A" stroke-width="4"/>
+<path d="M310,745 L240,745" stroke="#fff" stroke-width="10"/><path d="M310,745 L240,745" stroke="#37474F" stroke-width="4"/>
+<path d="M640,850 L500,850" stroke="#fff" stroke-width="10"/><path d="M640,850 L500,850" stroke="#00798A" stroke-width="4"/>
+<path d="M310,850 L240,850" stroke="#fff" stroke-width="10"/><path d="M310,850 L240,850" stroke="#37474F" stroke-width="4"/>
+<path d="M640,955 L500,955" stroke="#fff" stroke-width="10"/><path d="M640,955 L500,955" stroke="#00798A" stroke-width="4" stroke-dasharray="10 7"/>
+<path d="M310,955 L240,955" stroke="#fff" stroke-width="10"/><path d="M310,955 L240,955" stroke="#37474F" stroke-width="4" stroke-dasharray="10 7"/>
+<path d="M240,955 L240,850" stroke="#fff" stroke-width="10"/><path d="M240,955 L240,850" stroke="#37474F" stroke-width="4" stroke-dasharray="10 7"/>
+<path d="M240,850 L240,505" stroke="#fff" stroke-width="10"/><path d="M240,850 L240,505" stroke="#37474F" stroke-width="4"/>
+<path d="M1020,865 L1180,865" stroke="#fff" stroke-width="10"/><path d="M1020,865 L1180,865" stroke="#1565C0" stroke-width="4"/>
+<path d="M1020,905 L1180,905" stroke="#fff" stroke-width="10"/><path d="M1020,905 L1180,905" stroke="#1565C0" stroke-width="4"/>
+<path d="M1420,865 L1530,865 L1530,550" stroke="#fff" stroke-width="10"/><path d="M1420,865 L1530,865 L1530,550" stroke="#8E24AA" stroke-width="4"/>
+<path d="M1420,905 L1565,905 L1565,505" stroke="#fff" stroke-width="10"/><path d="M1420,905 L1565,905 L1565,505" stroke="#37474F" stroke-width="4"/>
+</g>
+<circle cx="870" cy="130" r="7" fill="#C62828"/>
+<circle cx="835" cy="200" r="7" fill="#37474F"/>
+<circle cx="520" cy="460" r="7" fill="#E06000"/>
+<circle cx="555" cy="505" r="7" fill="#37474F"/>
+<circle cx="1010" cy="505" r="7" fill="#37474F"/>
+<circle cx="1385" cy="460" r="7" fill="#E06000"/>
+<circle cx="1355" cy="505" r="7" fill="#37474F"/>
+<circle cx="1420" cy="550" r="7" fill="#8E24AA"/>
+<circle cx="1325" cy="730" r="7" fill="#2E7D32"/>
+<circle cx="1480" cy="550" r="7" fill="#8E24AA"/>
+<circle cx="1295" cy="775" r="7" fill="#2E7D32"/>
+<circle cx="700" cy="550" r="7" fill="#8E24AA"/>
+<circle cx="770" cy="505" r="7" fill="#37474F"/>
+<circle cx="840" cy="460" r="7" fill="#E06000"/>
+<circle cx="240" cy="505" r="7" fill="#37474F"/>
+<circle cx="240" cy="745" r="7" fill="#37474F"/>
+<circle cx="240" cy="850" r="7" fill="#37474F"/>
+<circle cx="1530" cy="550" r="7" fill="#8E24AA"/>
+<circle cx="1565" cy="505" r="7" fill="#37474F"/>
+<rect x="40" y="90" width="200" height="150" rx="10" fill="#F4F7FA" stroke="#52606D" stroke-width="2"/>
+<text x="140.0" y="165" font-size="20" text-anchor="middle" font-weight="700" fill="#1f2933">Desk power supply</text>
+<text x="140.0" y="188" font-size="15" text-anchor="middle" font-weight="400" fill="#52606D">29 V DC, 1 A</text>
+<circle cx="240" cy="130" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="228" y="135" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933">DC +</text>
+<circle cx="240" cy="200" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="228" y="205" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933">DC −</text>
+<rect x="310" y="105" width="110" height="50" rx="10" fill="#F4F7FA" stroke="#52606D" stroke-width="2"/>
+<text x="365.0" y="136" font-size="20" text-anchor="middle" font-weight="700" fill="#1f2933">5 A fuse</text>
+<rect x="480" y="90" width="110" height="80" rx="10" fill="#F4F7FA" stroke="#52606D" stroke-width="2"/>
+<text x="535" y="124" font-size="16" text-anchor="middle" font-weight="700" fill="#1f2933">Bridge</text>
+<text x="535" y="143" font-size="15" text-anchor="middle" font-weight="600" fill="#1f2933">rectifier 1</text>
+<circle cx="480" cy="130" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="492" y="135" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933"></text>
+<circle cx="590" cy="130" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="578" y="135" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933"></text>
+<text x="490" y="160" font-size="20" text-anchor="start" font-weight="700" fill="#1f2933">−</text>
+<text x="580" y="160" font-size="20" text-anchor="end" font-weight="700" fill="#1f2933">+</text>
+<text x="535" y="164" font-size="12" text-anchor="middle" font-weight="400" fill="#52606D">~ unused</text>
+<rect x="650" y="90" width="110" height="80" rx="10" fill="#F4F7FA" stroke="#52606D" stroke-width="2"/>
+<text x="705" y="124" font-size="16" text-anchor="middle" font-weight="700" fill="#1f2933">Bridge</text>
+<text x="705" y="143" font-size="15" text-anchor="middle" font-weight="600" fill="#1f2933">rectifier 2</text>
+<circle cx="650" cy="130" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="662" y="135" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933"></text>
+<circle cx="760" cy="130" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="748" y="135" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933"></text>
+<text x="660" y="160" font-size="20" text-anchor="start" font-weight="700" fill="#1f2933">−</text>
+<text x="750" y="160" font-size="20" text-anchor="end" font-weight="700" fill="#1f2933">+</text>
+<text x="705" y="164" font-size="12" text-anchor="middle" font-weight="400" fill="#52606D">~ unused</text>
+<circle cx="620" cy="80" r="13" fill="#FFD54F" stroke="#1f2933" stroke-width="1.5"/>
+<text x="620" y="85.5" font-size="16" text-anchor="middle" font-weight="700" fill="#1f2933">1</text>
+<text x="880" y="118" font-size="15" text-anchor="start" font-weight="600" fill="#C62828">about 27 V</text>
+<rect x="590" y="275" width="200" height="130" rx="10" fill="#F4F7FA" stroke="#52606D" stroke-width="2"/>
+<text x="690.0" y="335" font-size="20" text-anchor="middle" font-weight="700" fill="#1f2933">LM2596</text>
+<text x="690.0" y="358" font-size="15" text-anchor="middle" font-weight="400" fill="#52606D">step-down to 5.0 V</text>
+<circle cx="790" cy="310" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="778" y="315" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933">IN −</text>
+<circle cx="790" cy="370" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="778" y="375" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933">IN +</text>
+<circle cx="590" cy="310" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="602" y="315" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">OUT +</text>
+<circle cx="590" cy="370" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="602" y="375" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">OUT −</text>
+<circle cx="690" cy="275" r="13" fill="#FFD54F" stroke="#1f2933" stroke-width="1.5"/>
+<text x="690" y="280.5" font-size="16" text-anchor="middle" font-weight="700" fill="#1f2933">2</text>
+<rect x="40" y="443" width="104" height="34" rx="17" fill="#E06000"/>
+<text x="92" y="466" font-size="18" text-anchor="middle" font-weight="700" fill="#fff">5 V</text>
+<rect x="40" y="488" width="104" height="34" rx="17" fill="#37474F"/>
+<text x="92" y="511" font-size="18" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<rect x="40" y="533" width="104" height="34" rx="17" fill="#8E24AA"/>
+<text x="92" y="556" font-size="18" text-anchor="middle" font-weight="700" fill="#fff">3.3 V</text>
+<rect x="1040" y="90" width="230" height="280" rx="10" fill="#F4F7FA" stroke="#52606D" stroke-width="2"/>
+<text x="1183" y="290" font-size="20" text-anchor="middle" font-weight="700" fill="#1f2933">Cytron MD13S</text>
+<text x="1183" y="313" font-size="15" text-anchor="middle" font-weight="400" fill="#52606D">motor driver</text>
+<circle cx="1040" cy="130" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1052" y="135" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">POWER +</text>
+<circle cx="1040" cy="200" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1052" y="205" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">POWER −</text>
+<circle cx="1040" cy="265" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1052" y="270" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">GND</text>
+<circle cx="1040" cy="300" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1052" y="305" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">PWM</text>
+<circle cx="1040" cy="335" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1052" y="340" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">DIR</text>
+<circle cx="1270" cy="130" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1258" y="135" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933">MA</text>
+<circle cx="1270" cy="200" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1258" y="205" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933">MB</text>
+<rect x="1420" y="90" width="170" height="280" rx="10" fill="#F4F7FA" stroke="#52606D" stroke-width="2"/>
+<text x="1540" y="245" font-size="14" text-anchor="middle" font-weight="400" fill="#52606D">6-pin plug</text>
+<circle cx="1420" cy="130" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1432" y="135" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">M1</text>
+<circle cx="1420" cy="200" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1432" y="205" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">M2</text>
+<circle cx="1420" cy="240" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1432" y="245" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">5V</text>
+<circle cx="1420" cy="275" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1432" y="280" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">G</text>
+<circle cx="1420" cy="310" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1432" y="315" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">H1</text>
+<circle cx="1420" cy="345" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1432" y="350" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">H2</text>
+<text x="1540" y="222" font-size="20" text-anchor="middle" font-weight="700" fill="#1f2933">Motor</text>
+<rect x="1407" y="588" width="26" height="74" rx="5" fill="#F3E3C3" stroke="#52606D" stroke-width="2"/>
+<text transform="translate(1425,625) rotate(-90)" font-size="14" text-anchor="middle" font-weight="700" fill="#1f2933">10 kΩ</text>
+<rect x="1467" y="588" width="26" height="74" rx="5" fill="#F3E3C3" stroke="#52606D" stroke-width="2"/>
+<text transform="translate(1485,625) rotate(-90)" font-size="14" text-anchor="middle" font-weight="700" fill="#1f2933">10 kΩ</text>
+<circle cx="1450" cy="690" r="13" fill="#FFD54F" stroke="#1f2933" stroke-width="1.5"/>
+<text x="1450" y="695.5" font-size="16" text-anchor="middle" font-weight="700" fill="#1f2933">3</text>
+<rect x="640" y="640" width="380" height="360" rx="10" fill="#F4F7FA" stroke="#52606D" stroke-width="2"/>
+<text x="830.0" y="800" font-size="20" text-anchor="middle" font-weight="700" fill="#1f2933">ESP32 DevKitC</text>
+<text x="830.0" y="823" font-size="15" text-anchor="middle" font-weight="400" fill="#52606D">GPIO numbers, as printed</text>
+<text x="830.0" y="842" font-size="15" text-anchor="middle" font-weight="400" fill="#52606D">on the board</text>
+<circle cx="840" cy="605" r="13" fill="#FFD54F" stroke="#1f2933" stroke-width="1.5"/>
+<text x="840" y="610.5" font-size="16" text-anchor="middle" font-weight="700" fill="#1f2933">4</text>
+<circle cx="700" cy="640" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="700" y="664" font-size="15" text-anchor="middle" font-weight="600" fill="#1f2933">3V3</text>
+<circle cx="770" cy="640" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="770" y="664" font-size="15" text-anchor="middle" font-weight="600" fill="#1f2933">GND</text>
+<circle cx="840" cy="640" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="840" y="664" font-size="15" text-anchor="middle" font-weight="600" fill="#1f2933">5V</text>
+<circle cx="935" cy="640" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="935" y="664" font-size="15" text-anchor="middle" font-weight="600" fill="#1f2933">26</text>
+<circle cx="975" cy="640" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="975" y="664" font-size="15" text-anchor="middle" font-weight="600" fill="#1f2933">25</text>
+<circle cx="1020" cy="730" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1008" y="735" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933">19</text>
+<circle cx="1020" cy="775" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1008" y="780" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933">18</text>
+<circle cx="1020" cy="865" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1008" y="870" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933">22</text>
+<circle cx="1020" cy="905" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1008" y="910" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933">21</text>
+<circle cx="640" cy="745" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="652" y="750" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">32</text>
+<circle cx="640" cy="850" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="652" y="855" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">33</text>
+<circle cx="640" cy="955" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="652" y="960" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">13</text>
+<rect x="310" y="715" width="190" height="60" rx="10" fill="#F4F7FA" stroke="#52606D" stroke-width="2"/>
+<text x="405.0" y="752" font-size="20" text-anchor="middle" font-weight="700" fill="#1f2933">▲  Up button</text>
+<circle cx="310" cy="745" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="322" y="750" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933"></text>
+<circle cx="500" cy="745" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="488" y="750" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933"></text>
+<rect x="310" y="820" width="190" height="60" rx="10" fill="#F4F7FA" stroke="#52606D" stroke-width="2"/>
+<text x="405.0" y="857" font-size="20" text-anchor="middle" font-weight="700" fill="#1f2933">▼  Down button</text>
+<circle cx="310" cy="850" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="322" y="855" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933"></text>
+<circle cx="500" cy="850" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="488" y="855" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933"></text>
+<rect x="310" y="925" width="190" height="60" rx="10" fill="#F4F7FA" stroke="#52606D" stroke-width="2"/>
+<text x="405.0" y="950" font-size="20" text-anchor="middle" font-weight="700" fill="#1f2933">Buzzer</text>
+<text x="405.0" y="973" font-size="15" text-anchor="middle" font-weight="400" fill="#52606D">optional</text>
+<circle cx="310" cy="955" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="322" y="960" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933"></text>
+<circle cx="500" cy="955" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="488" y="960" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933"></text>
+<rect x="1180" y="830" width="240" height="140" rx="10" fill="#F4F7FA" stroke="#52606D" stroke-width="2"/>
+<text x="1300.0" y="935" font-size="20" text-anchor="middle" font-weight="700" fill="#1f2933">TM1637</text>
+<text x="1300.0" y="958" font-size="15" text-anchor="middle" font-weight="400" fill="#52606D">4-digit display</text>
+<circle cx="1180" cy="865" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1192" y="870" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">CLK</text>
+<circle cx="1180" cy="905" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1192" y="910" font-size="15" text-anchor="start" font-weight="600" fill="#1f2933">DIO</text>
+<circle cx="1420" cy="865" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1408" y="870" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933">VCC</text>
+<circle cx="1420" cy="905" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="1408" y="910" font-size="15" text-anchor="end" font-weight="600" fill="#1f2933">GND</text>
+<text x="1100" y="255" font-size="15" text-anchor="start" font-weight="600" fill="#1565C0"></text>
+<circle cx="56" cy="1050" r="13" fill="#FFD54F" stroke="#1f2933" stroke-width="1.5"/>
+<text x="56" y="1055.5" font-size="16" text-anchor="middle" font-weight="700" fill="#1f2933">1</text>
+<text x="82" y="1056" font-size="18" text-anchor="start" font-weight="400" fill="#1f2933">Each bridge rectifier works as a diode: in at −, out at +. Together they drop 29 V to about 27 V, because the MD13S takes 30 V at most.</text>
+<circle cx="56" cy="1084" r="13" fill="#FFD54F" stroke="#1f2933" stroke-width="1.5"/>
+<text x="56" y="1089.5" font-size="16" text-anchor="middle" font-weight="700" fill="#1f2933">2</text>
+<text x="82" y="1090" font-size="18" text-anchor="start" font-weight="400" fill="#1f2933">Set the LM2596 to 5.0–5.1 V with a multimeter before you connect anything to its output.</text>
+<circle cx="56" cy="1118" r="13" fill="#FFD54F" stroke="#1f2933" stroke-width="1.5"/>
+<text x="56" y="1123.5" font-size="16" text-anchor="middle" font-weight="700" fill="#1f2933">3</text>
+<text x="82" y="1124" font-size="18" text-anchor="start" font-weight="400" fill="#1f2933">The pull-ups go to 3.3 V, never to 5 V. Measure H1 and H2 first: if they put out 5 V by themselves, don't connect them to the ESP32.</text>
+<circle cx="56" cy="1152" r="13" fill="#FFD54F" stroke="#1f2933" stroke-width="1.5"/>
+<text x="56" y="1157.5" font-size="16" text-anchor="middle" font-weight="700" fill="#1f2933">4</text>
+<text x="82" y="1158" font-size="18" text-anchor="start" font-weight="400" fill="#1f2933">Connect the ESP32's 5V pin last. Unplug it every time before you plug in USB: the two must never be connected together.</text>
+<text x="40" y="48" font-size="28" text-anchor="start" font-weight="700" fill="#1f2933">Standing desk controller: wiring</text>
+<text x="1590" y="48" font-size="16" text-anchor="end" font-weight="400" fill="#52606D">Dots are connections. Lines that only cross are not connected.</text>
+</svg>

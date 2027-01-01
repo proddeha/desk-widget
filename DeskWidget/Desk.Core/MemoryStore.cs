@@ -21,15 +21,15 @@ public sealed class MemoryStore
     public string? Add(string? name, int mm)
     {
         name = name?.Trim() ?? "";
-        if (name.Length == 0) return "Γράψε πρώτα ένα όνομα";
-        if (name.Length > MaxName) return $"Το όνομα χωράει ως {MaxName} γράμματα";
-        if (_items.Any(m => string.Equals(m.Name, name, StringComparison.CurrentCultureIgnoreCase))) return "Υπάρχει ήδη αυτό το όνομα";
-        if (_items.Count >= MaxCount) return $"Χωράνε ως {MaxCount} μνήμες";
-        if (mm is < MinMm or > MaxMm) return "Το ύψος δεν μοιάζει σωστό";
+        if (name.Length == 0) return T("Γράψε πρώτα ένα όνομα", "Type a name first");
+        if (name.Length > MaxName) return T($"Το όνομα χωράει ως {MaxName} γράμματα", $"Names can have up to {MaxName} characters");
+        if (_items.Any(m => string.Equals(m.Name, name, StringComparison.CurrentCultureIgnoreCase))) return T("Υπάρχει ήδη αυτό το όνομα", "That name is already used");
+        if (_items.Count >= MaxCount) return T($"Χωράνε ως {MaxCount} μνήμες", $"There is room for {MaxCount} presets");
+        if (mm is < MinMm or > MaxMm) return T("Το ύψος δεν μοιάζει σωστό", "That height doesn't look right");
         _items.Add(new DeskMemory(name, mm));
         if (Save()) return null;
         _items.RemoveAt(_items.Count - 1);
-        return "Δεν μπόρεσα να αποθηκεύσω";
+        return T("Δεν μπόρεσα να αποθηκεύσω", "Couldn't save");
     }
 
     public bool Remove(DeskMemory memory)
