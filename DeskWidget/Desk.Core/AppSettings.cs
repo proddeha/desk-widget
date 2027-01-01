@@ -7,6 +7,10 @@ public sealed class AppSettings
 {
     public string Host { get; set; } = DeskClient.DefaultHost;
     public bool Hotkeys { get; set; } = true;
+    /// <summary>"el", "en", ή null για όποια ταιριάζει στον υπολογιστή.</summary>
+    public string? Language { get; set; }
+    /// <summary>Μπάρα που μένει πάντα πάνω στην οθόνη. Αλλιώς το widget ζει μόνο στα εικονίδια δίπλα στο ρολόι.</summary>
+    public bool Bar { get; set; }
     /// <summary>Θέση της μαζεμένης μπάρας σε pixel. Null = κάτω δεξιά.</summary>
     public int? X { get; set; }
     public int? Y { get; set; }

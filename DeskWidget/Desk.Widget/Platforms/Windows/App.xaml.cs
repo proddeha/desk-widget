@@ -11,7 +11,7 @@ public partial class App : MauiWinUIApplication
         _single = new Mutex(initiallyOwned: true, test ? @"Local\DeskWidget.Test" : @"Local\DeskWidget", out var first);
         if (!first)
         {
-            DeskWindow.ShowRunningInstance();   // τρέχει ήδη: φέρε εκείνο μπροστά
+            if (!DeskWindow.StartsQuiet) DeskWindow.ShowRunningInstance();   // τρέχει ήδη: φέρε εκείνο μπροστά
             Environment.Exit(0);
         }
         InitializeComponent();

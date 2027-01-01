@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!-- Τα κείμενα μπαίνουν από τη Localize(), γιατί αλλάζουν γλώσσα όσο τρέχει -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:w="clr-namespace:Desk.Widget"
              x:Class="Desk.Widget.MainPage"
              BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceL}, Dark={StaticResource SurfaceD}}">
   <Grid>
-    <!-- Μαζεμένη μπάρα -->
+    <!-- Μπάρα πάντα μπροστά: μόνο αν τη ζητήσεις στις ρυθμίσεις -->
     <Grid x:Name="Compact" ColumnDefinitions="*,36,36,36" ColumnSpacing="2" Padding="0,0,6,0">
-      <Grid x:Name="CompactGrip" BackgroundColor="Transparent" Padding="14,0,4,0"
-            SemanticProperties.Description="Ύψος γραφείου. Κλικ για άνοιγμα, σύρσιμο για μετακίνηση.">
+      <Grid x:Name="CompactGrip" BackgroundColor="Transparent" Padding="14,0,4,0">
         <VerticalStackLayout VerticalOptions="Center">
           <HorizontalStackLayout Spacing="4">
             <Label x:Name="CompactHeight" FontSize="18" FontAttributes="Bold" />
@@ -17,10 +17,10 @@
           <Label x:Name="CompactState" FontSize="11" LineBreakMode="TailTruncation" MaxLines="1" />
         </VerticalStackLayout>
       </Grid>
-      <w:HoldButton x:Name="CompactUp" Grid.Column="1" Style="{StaticResource Icon}" Text="&#xE70E;" HeightRequest="36" SemanticProperties.Description="Πάνω, όσο κρατάς" />
-      <w:HoldButton x:Name="CompactDown" Grid.Column="2" Style="{StaticResource Icon}" Text="&#xE70D;" HeightRequest="36" SemanticProperties.Description="Κάτω, όσο κρατάς" />
-      <Button Grid.Column="3" Style="{StaticResource Icon}" Text="&#xE71A;" HeightRequest="36" Clicked="OnStop"
-              TextColor="{AppThemeBinding Light={StaticResource StopL}, Dark=#FF8A8A}" SemanticProperties.Description="Στοπ" />
+      <w:HoldButton x:Name="CompactUp" Grid.Column="1" Style="{StaticResource Icon}" Text="&#xE70E;" HeightRequest="36" />
+      <w:HoldButton x:Name="CompactDown" Grid.Column="2" Style="{StaticResource Icon}" Text="&#xE70D;" HeightRequest="36" />
+      <Button x:Name="CompactStop" Grid.Column="3" Style="{StaticResource Icon}" Text="&#xE71A;" HeightRequest="36" Clicked="OnStop"
+              TextColor="{AppThemeBinding Light={StaticResource StopL}, Dark=#FF8A8A}" />
     </Grid>
 
     <!-- Ανοιχτή μορφή -->
@@ -29,8 +29,8 @@
         <Grid x:Name="HeaderGrip" BackgroundColor="Transparent">
           <Label x:Name="StateLabel" VerticalOptions="Center" FontSize="12" LineBreakMode="TailTruncation" MaxLines="1" />
         </Grid>
-        <Button x:Name="SettingsButton" Grid.Column="1" Style="{StaticResource Icon}" Text="&#xE713;" HeightRequest="32" Clicked="OnToggleSettings" SemanticProperties.Description="Ρυθμίσεις" ToolTipProperties.Text="Ρυθμίσεις" />
-        <Button Grid.Column="2" Style="{StaticResource Icon}" Text="&#xE73F;" HeightRequest="32" Clicked="OnCollapse" SemanticProperties.Description="Μάζεψε" ToolTipProperties.Text="Μάζεψε" />
+        <Button x:Name="SettingsButton" Grid.Column="1" Style="{StaticResource Icon}" Text="&#xE713;" HeightRequest="32" Clicked="OnToggleSettings" />
+        <Button x:Name="CollapseButton" Grid.Column="2" Style="{StaticResource Icon}" HeightRequest="32" Clicked="OnCollapse" />
       </Grid>
       <Grid x:Name="HeightGrip" BackgroundColor="Transparent" HeightRequest="66">
         <HorizontalStackLayout Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
@@ -39,12 +39,12 @@
         </HorizontalStackLayout>
       </Grid>
 
-      <Button x:Name="HomeButton" Text="Reset: βρες το μηδέν" HeightRequest="40" Margin="0,4,0,8" Clicked="OnHome" />
+      <Button x:Name="HomeButton" HeightRequest="40" Margin="0,4,0,8" Clicked="OnHome" />
       <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
-        <w:HoldButton x:Name="Up" FontFamily="Segoe Fluent Icons" FontSize="20" Text="&#xE70E;" HeightRequest="52" SemanticProperties.Description="Πάνω, όσο κρατάς" />
-        <w:HoldButton x:Name="Down" Grid.Column="1" FontFamily="Segoe Fluent Icons" FontSize="20" Text="&#xE70D;" HeightRequest="52" SemanticProperties.Description="Κάτω, όσο κρατάς" />
+        <w:HoldButton x:Name="Up" FontFamily="Segoe Fluent Icons" FontSize="20" Text="&#xE70E;" HeightRequest="52" />
+        <w:HoldButton x:Name="Down" Grid.Column="1" FontFamily="Segoe Fluent Icons" FontSize="20" Text="&#xE70D;" HeightRequest="52" />
       </Grid>
-      <Button Text="Στοπ" Style="{StaticResource Stop}" FontAttributes="Bold" FontSize="15" HeightRequest="42" Margin="0,8,0,0" Clicked="OnStop" />
+      <Button x:Name="StopButton" Style="{StaticResource Stop}" FontAttributes="Bold" FontSize="15" HeightRequest="42" Margin="0,8,0,0" Clicked="OnStop" />
 
       <Label x:Name="Message" IsVisible="False" Margin="2,10,2,0" LineBreakMode="WordWrap" />
 
@@ -53,21 +53,22 @@
           <VerticalStackLayout x:Name="MemoryList" Spacing="4" />
         </ScrollView>
         <Grid ColumnDefinitions="*,36" ColumnSpacing="6">
-          <Entry x:Name="NameEntry" Placeholder="Όνομα για το τωρινό ύψος" MaxLength="20" FontSize="13" Completed="OnAddMemory" TextChanged="OnNameChanged"
-                 SemanticProperties.Description="Όνομα νέας μνήμης" />
-          <Button Grid.Column="1" FontFamily="Segoe Fluent Icons" Padding="0" Text="&#xE710;" Clicked="OnAddMemory" SemanticProperties.Description="Αποθήκευση του τωρινού ύψους" ToolTipProperties.Text="Αποθήκευση του τωρινού ύψους" />
+          <Entry x:Name="NameEntry" MaxLength="20" FontSize="13" Completed="OnAddMemory" TextChanged="OnNameChanged" />
+          <Button x:Name="AddButton" Grid.Column="1" FontFamily="Segoe Fluent Icons" Padding="0" Text="&#xE710;" Clicked="OnAddMemory" />
         </Grid>
       </VerticalStackLayout>
 
       <VerticalStackLayout x:Name="SettingsPane" IsVisible="False" Margin="0,14,0,0" Spacing="8">
         <Button x:Name="AutostartButton" HeightRequest="36" Clicked="OnAutostart" />
+        <Button x:Name="BarButton" HeightRequest="36" Clicked="OnBar" />
         <Button x:Name="HotkeysButton" HeightRequest="36" Clicked="OnHotkeys" />
-        <Label Text="Ctrl+Alt+Shift+1 έως 9: μνήμες. Ctrl+Alt+Shift+0: στοπ." FontSize="11" LineBreakMode="WordWrap" TextColor="{AppThemeBinding Light={StaticResource SoftL}, Dark={StaticResource SoftD}}" />
+        <Label x:Name="HotkeysNote" FontSize="11" LineBreakMode="WordWrap" TextColor="{AppThemeBinding Light={StaticResource SoftL}, Dark={StaticResource SoftD}}" />
+        <Button x:Name="LanguageButton" HeightRequest="36" Clicked="OnLanguage" />
         <Button x:Name="LockButton" HeightRequest="36" Clicked="OnLock" />
-        <Button x:Name="ResetButton" Text="Reset: βρες το μηδέν" HeightRequest="36" Clicked="OnHome" />
-        <Label Text="Διεύθυνση γραφείου" FontSize="12" Margin="0,4,0,-4" />
-        <Entry x:Name="HostEntry" FontSize="13" Completed="OnHostChanged" Unfocused="OnHostChanged" SemanticProperties.Description="Διεύθυνση γραφείου" />
-        <Button Text="Κλείσιμο του widget" HeightRequest="36" Margin="0,4,0,0" Clicked="OnExit" />
+        <Button x:Name="ResetButton" HeightRequest="36" Clicked="OnHome" />
+        <Label x:Name="HostLabel" FontSize="12" Margin="0,4,0,-4" />
+        <Entry x:Name="HostEntry" FontSize="13" Completed="OnHostChanged" Unfocused="OnHostChanged" />
+        <Button x:Name="ExitButton" HeightRequest="36" Margin="0,4,0,0" Clicked="OnExit" />
       </VerticalStackLayout>
     </VerticalStackLayout>
   </Grid>

@@ -106,7 +106,7 @@ public sealed class DeskController(IDeskLink link)
             await Task.Delay(120);
             if (mine != _action) return true;
         }
-        if (!stopsByItself) Say("Το στοπ δεν έφτασε! Πάτα ένα κουμπί πάνω στο γραφείο.", true);
+        if (!stopsByItself) Say(T("Το στοπ δεν έφτασε! Πάτα ένα κουμπί πάνω στο γραφείο.", "The stop didn't get through! Press a button on the desk."), true);
         return false;
     }
 
@@ -121,8 +121,8 @@ public sealed class DeskController(IDeskLink link)
             return;
         }
         if (Refusal(needsHeight: true) is { } why) { Say(why, true); return; }
-        if (Status is not { Mm: not null } now) { Say("Οι μνήμες θέλουν τον νέο κώδικα στο ESP32", true); return; }
-        if (mm < now.LowMm || mm > now.HighMm) { Say($"Έξω από τα όρια ({Cm(now.LowMm)}–{Cm(now.HighMm)} cm)", true); return; }
+        if (Status is not { Mm: not null } now) { Say(T("Οι μνήμες θέλουν τον νέο κώδικα στο ESP32", "Presets need the newer ESP32 firmware"), true); return; }
+        if (mm < now.LowMm || mm > now.HighMm) { Say(T($"Έξω από τα όρια ({Cm(now.LowMm)}–{Cm(now.HighMm)} cm)", $"Outside the limits ({Cm(now.LowMm)}–{Cm(now.HighMm)} cm)"), true); return; }
 
         var mine = ++_action;
         _goToAt = Stopwatch.GetTimestamp();
@@ -133,9 +133,9 @@ public sealed class DeskController(IDeskLink link)
         if (mine != _action) return;
         if (s is { Moving: true }) { Refresh(); return; }
         TargetMm = null;
-        if (s is null) Say("Δεν απάντησε το γραφείο, ξαναπάτα", true);
-        else if (s.Mm is { } at && Math.Abs(at - mm) <= AlreadyThereMm) Say("Είναι ήδη εκεί", false);
-        else Say(Refusal(needsHeight: true) ?? "Δεν ξεκίνησε, ξαναπάτα", true);
+        if (s is null) Say(T("Δεν απάντησε το γραφείο, ξαναπάτα", "The desk didn't answer, try again"), true);
+        else if (s.Mm is { } at && Math.Abs(at - mm) <= AlreadyThereMm) Say(T("Είναι ήδη εκεί", "Already there"), false);
+        else Say(Refusal(needsHeight: true) ?? T("Δεν ξεκίνησε, ξαναπάτα", "It didn't start, try again"), true);
     }
 
     // ---------- reset και κλείδωμα ----------
@@ -146,15 +146,15 @@ public sealed class DeskController(IDeskLink link)
         if (Refusal(needsHeight: false) is { } why) { Say(why, true); return; }
         _action++;
         Notice = null;
-        if (await AskAsync("home", CommandTimeout, CancellationToken.None) is not { Moving: true }) Say("Το reset δεν ξεκίνησε, ξαναπάτα", true);
+        if (await AskAsync("home", CommandTimeout, CancellationToken.None) is not { Moving: true }) Say(T("Το reset δεν ξεκίνησε, ξαναπάτα", "The reset didn't start, try again"), true);
         Refresh();
     }
 
     public async Task SetLockedAsync(bool locked)
     {
         // Το ESP32 έχει μόνο «άλλαξε», οπότε ρωτάμε πρώτα πώς είναι τώρα
-        if (await AskAsync("ping", CommandTimeout, CancellationToken.None) is not { } s) { Say("Δεν απάντησε το γραφείο, ξαναπάτα", true); return; }
-        if (s.Locked != locked && await AskAsync("lock", CommandTimeout, CancellationToken.None) is null) Say("Δεν απάντησε το γραφείο, ξαναπάτα", true);
+        if (await AskAsync("ping", CommandTimeout, CancellationToken.None) is not { } s) { Say(T("Δεν απάντησε το γραφείο, ξαναπάτα", "The desk didn't answer, try again"), true); return; }
+        if (s.Locked != locked && await AskAsync("lock", CommandTimeout, CancellationToken.None) is null) Say(T("Δεν απάντησε το γραφείο, ξαναπάτα", "The desk didn't answer, try again"), true);
     }
 
     // ---------- μηνύματα ----------
@@ -174,26 +174,26 @@ public sealed class DeskController(IDeskLink link)
     /// <summary>Η μόνιμη κατάσταση του γραφείου σε μία γραμμή, και αν είναι κάτι που θέλει προσοχή.</summary>
     public (string Text, bool Warning) Describe() => (Link, Status) switch
     {
-        (LinkState.Connecting, _) or (_, null) when Link != LinkState.Offline => ("Σύνδεση…", false),
-        (LinkState.Offline, _) or (_, null) => ("Δεν βρίσκω το γραφείο", true),
-        (_, { Error: DeskStatus.ErrorCollision }) => ("Σύγκρουση, σταμάτησε (E05)", true),
-        (_, { Error: DeskStatus.ErrorStall }) => ("Το μοτέρ δεν γύρισε (E15)", true),
-        (_, { Error: not 0 } s) => ($"Σφάλμα E{s.Error:00}", true),
-        (_, { Hot: true }) => ("Το μοτέρ ξεκουράζεται", true),
-        (_, { Locked: true }) => ("Κλειδωμένο", false),
-        (_, { Moving: true, Homed: false }) => ("Κατεβαίνει για reset", false),
-        (_, { Homed: false }) => ("Χρειάζεται reset", true),
-        _ when TargetMm is { } t => ($"Πάει στα {Cm(t)} cm", false),
-        (_, { Moving: true }) => ("Κινείται", false),
-        _ => ("Συνδεδεμένο", false),
+        (LinkState.Connecting, _) or (_, null) when Link != LinkState.Offline => (T("Σύνδεση…", "Connecting…"), false),
+        (LinkState.Offline, _) or (_, null) => (T("Δεν βρίσκω το γραφείο", "Can't find the desk"), true),
+        (_, { Error: DeskStatus.ErrorCollision }) => (T("Σύγκρουση, σταμάτησε (E05)", "Collision, stopped (E05)"), true),
+        (_, { Error: DeskStatus.ErrorStall }) => (T("Το μοτέρ δεν γύρισε (E15)", "The motor didn't turn (E15)"), true),
+        (_, { Error: not 0 } s) => (T($"Σφάλμα E{s.Error:00}", $"Error E{s.Error:00}"), true),
+        (_, { Hot: true }) => (T("Το μοτέρ ξεκουράζεται", "The motor is cooling down"), true),
+        (_, { Locked: true }) => (T("Κλειδωμένο", "Locked"), false),
+        (_, { Moving: true, Homed: false }) => (T("Κατεβαίνει για reset", "Going down to reset"), false),
+        (_, { Homed: false }) => (T("Χρειάζεται reset", "Needs a reset"), true),
+        _ when TargetMm is { } t => (T($"Πάει στα {Cm(t)} cm", $"Going to {Cm(t)} cm"), false),
+        (_, { Moving: true }) => (T("Κινείται", "Moving"), false),
+        _ => (T("Συνδεδεμένο", "Connected"), false),
     };
 
     string? Refusal(bool needsHeight) => this switch
     {
-        { Link: not LinkState.Online } or { Status: null } => "Δεν βρίσκω το γραφείο",
-        { Status.Locked: true } => "Είναι κλειδωμένο",
-        { Status.Hot: true } => "Το μοτέρ ξεκουράζεται",
-        { Status.Homed: false } when needsHeight => "Χρειάζεται πρώτα reset",
+        { Link: not LinkState.Online } or { Status: null } => T("Δεν βρίσκω το γραφείο", "Can't find the desk"),
+        { Status.Locked: true } => T("Είναι κλειδωμένο", "It is locked"),
+        { Status.Hot: true } => T("Το μοτέρ ξεκουράζεται", "The motor is cooling down"),
+        { Status.Homed: false } when needsHeight => T("Χρειάζεται πρώτα reset", "Needs a reset first"),
         _ => null,
     };
 

@@ -5,5 +5,6 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+  <ItemGroup><Using Include="Desk.Core.Lang" Static="true" /></ItemGroup>
   <ItemGroup><ProjectReference Include="..\Desk.Core\Desk.Core.csproj" /></ItemGroup>
 </Project>

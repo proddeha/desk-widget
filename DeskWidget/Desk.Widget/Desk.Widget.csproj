@@ -10,10 +10,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <ApplicationTitle>Γραφείο</ApplicationTitle>
+    <ApplicationTitle>Desk Widget</ApplicationTitle>
     <ApplicationId>gr.grafeio.deskwidget</ApplicationId>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.1</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -25,6 +25,7 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Update="Microsoft.NETCore.App" RuntimeFrameworkVersion="$(NetPatch)" Condition="'$(NetPatch)' != ''" />
+    <Using Include="Desk.Core.Lang" Static="true" />
     <MauiIcon Include="Resources\AppIcon\appicon.svg" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.80" />
     <ProjectReference Include="..\Desk.Core\Desk.Core.csproj" />

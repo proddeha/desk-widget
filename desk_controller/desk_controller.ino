@@ -49,6 +49,13 @@ constexpr int PIN_BUZZ   = 13;  // προαιρετικό, μπορεί να μ�
 #include "wifi_config.h"   // οι κωδικοί, σε ξεχωριστό αρχείο: αντέγραψε το wifi_config.example.h
 // ======================================================================
 
+// Τα μηνύματα στον Serial Monitor είναι στα αγγλικά. Ελληνικά: βάλε #define DESK_GREEK στο wifi_config.h
+#ifdef DESK_GREEK
+  #define TR(el, en) el
+#else
+  #define TR(el, en) en
+#endif
+
 const char* AP_SSID = "Grafeio";   // εφεδρικό: ανοίγει μόνο αν δεν βρει το WiFi του σπιτιού
 const char* AP_PASS = SETUP_WIFI_PASSWORD;
 const char* MDNS_NAME = "grafeio";  // http://grafeio.local
@@ -292,7 +299,7 @@ void updateMotion(uint32_t now) {
       hardStop();
       writePos(0);
       cfg.homed = true; cfg.savedPos = 0; saveConfig();
-      Serial.println("Reset: πάτος = 0");
+      Serial.println(TR("Reset: πάτος = 0", "Reset done: bottom = 0"));
       beep(150);
       startMove(+1, REBOUND, (int32_t)(REBOUND_MM * cfg.pulsesPerMm));
     } else {
@@ -307,7 +314,7 @@ void updateMotion(uint32_t now) {
     if (abs(delta) > 40 && (delta > 0) != (mv.dir > 0)) {
       cfg.hallInvert = !cfg.hallInvert;
       mv.startPos = readPos();
-      Serial.println("Hall: αντέστρεψα τη φορά μέτρησης");
+      Serial.println(TR("Hall: αντέστρεψα τη φορά μέτρησης", "Hall: reversed the counting direction"));
     }
     return;
   }
@@ -320,7 +327,7 @@ void updateMotion(uint32_t now) {
     cfg.hallInvert = !cfg.hallInvert;
     writePos(fixedPos);
     hardStop(); beep(300);
-    Serial.println("Hall: μετρούσε ανάποδα, το διόρθωσα. Δώσε ξανά την εντολή.");
+    Serial.println(TR("Hall: μετρούσε ανάποδα, το διόρθωσα. Δώσε ξανά την εντολή.", "Hall: it was counting backwards, fixed. Send the command again."));
     return;
   }
   // Έρχονται παλμοί αλλά το ύψος δεν προχωράει (π.χ. βγήκε το H1 ή το H2): στοπ
@@ -332,7 +339,7 @@ void updateMotion(uint32_t now) {
   float ratio = 0.25f + cfg.sens * 0.06f;   // sens 1 → 31%, sens 8 → 73%
   if (base > 20 && mv.speed < base * ratio) {
     if (++mv.slowCount >= 2) {
-      Serial.printf("Σύγκρουση: ταχύτητα %.0f (κανονική %.0f)\n", mv.speed, base);
+      Serial.printf(TR("Σύγκρουση: ταχύτητα %.0f (κανονική %.0f)\n", "Collision: speed %.0f (normal %.0f)\n"), mv.speed, base);
       raiseError(ERR_COLLISION);
       requestStop(REBOUND, -mv.dir);
     }
@@ -344,7 +351,7 @@ void updateDuty(uint32_t now) {
   if (mv.mode != IDLE) runAccumMs += dt;
   else runAccumMs = max(0.0f, runAccumMs - dt * COOL_RATIO);
   if (!hot && runAccumMs >= RUN_LIMIT_MS) {
-    hot = true; requestStop(); beep(300); Serial.println("HOT: περίμενε να κρυώσει");
+    hot = true; requestStop(); beep(300); Serial.println(TR("HOT: περίμενε να κρυώσει", "HOT: wait for the motor to cool down"));
   }
   if (hot && runAccumMs <= 0) { hot = false; beep(); }
 }
@@ -433,8 +440,8 @@ WebServer web(80);
 bool staTried = false, apOn = false;
 uint32_t wifiStartMs = 0;
 
-const char PAGE[] PROGMEM = R"HTML(<!DOCTYPE html><html lang="el"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Γραφείο</title>
+const char PAGE[] PROGMEM = R"HTML(<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Desk</title>
 <style>
 body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#111;color:#eee;max-width:460px;margin:auto}
 h1{font-size:64px;text-align:center;margin:8px 0 0}#st{text-align:center;color:#aaa;min-height:22px}
@@ -448,19 +455,22 @@ label{display:block;margin:10px 0 4px}input{font:inherit;width:100%;box-sizing:b
 </style></head><body>
 <h1 id="h">--</h1><div id="st"></div>
 <div class="row"><button class="big" id="up">▲</button><button class="big" id="dn">▼</button></div>
-<button id="stop" onclick="c('stop')">ΣΤΟΠ</button>
+<button id="stop" onclick="c('stop')" data-el="ΣΤΟΠ">STOP</button>
 <div id="mems"></div>
-<details><summary>Ρυθμίσεις</summary>
-<button onclick="c('home')" style="width:100%;margin-top:10px">Reset: βρες τον πάτο</button>
-<div class="row"><button id="lk" onclick="c('lock')">Κλείδωμα</button><button onclick="c('units')">cm / ίντσες</button></div>
-<label>Ευαισθησία σύγκρουσης (0 = κλειστή, 8 = πολύ ευαίσθητη): <b id="sv"></b></label>
+<details><summary data-el="Ρυθμίσεις">Settings</summary>
+<button onclick="c('home')" style="width:100%;margin-top:10px" data-el="Reset: βρες τον πάτο">Reset: find the bottom</button>
+<div class="row"><button id="lk" onclick="c('lock')"></button><button onclick="c('units')" data-el="cm / ίντσες">cm / inches</button></div>
+<label><span data-el="Ευαισθησία σύγκρουσης (0 = κλειστή, 8 = πολύ ευαίσθητη)">Collision sensitivity (0 = off, 8 = very sensitive)</span>: <b id="sv"></b></label>
 <input type="range" min="0" max="8" id="sens" onchange="c('sens&v='+this.value)">
-<button onclick="if(confirm('Αντιστροφή φοράς; Μετά χρειάζεται reset.'))c('invert')" style="width:100%;margin-top:12px">Το γραφείο πάει ανάποδα</button>
-<label>WiFi σπιτιού (όνομα)</label><input id="ws"><label>Κωδικός</label><input id="wp" type="password">
-<button onclick="fetch('/api/wifi?s='+encodeURIComponent(ws.value)+'&p='+encodeURIComponent(wp.value)).then(()=>alert('Αποθηκεύτηκε. Το γραφείο ξεκινάει ξανά.'))" style="width:100%;margin-top:10px">Αποθήκευση WiFi</button>
+<button onclick="if(confirm(T('Αντιστροφή φοράς; Μετά χρειάζεται reset.','Reverse the direction? It needs a reset afterwards.')))c('invert')" style="width:100%;margin-top:12px" data-el="Το γραφείο πάει ανάποδα">The desk moves the wrong way</button>
+<label data-el="WiFi σπιτιού (όνομα)">Home WiFi (name)</label><input id="ws"><label data-el="Κωδικός">Password</label><input id="wp" type="password">
+<button onclick="fetch('/api/wifi?s='+encodeURIComponent(ws.value)+'&p='+encodeURIComponent(wp.value)).then(()=>alert(T('Αποθηκεύτηκε. Το γραφείο ξεκινάει ξανά.','Saved. The desk is restarting.')))" style="width:100%;margin-top:10px" data-el="Αποθήκευση WiFi">Save WiFi</button>
 <p id="ip" style="color:#888"></p></details>
 <script>
 const $=id=>document.getElementById(id);
+// Η σελίδα είναι στα αγγλικά. Γίνεται ελληνική αν τα ελληνικά είναι στις γλώσσες του κινητού
+const el=(navigator.languages||[navigator.language]).some(l=>/^el/i.test(l)),T=(a,b)=>el?a:b;
+if(el){document.documentElement.lang='el';document.title='Γραφείο';document.querySelectorAll('[data-el]').forEach(e=>e.textContent=e.dataset.el)}
 function c(x){return fetch('/api/c?c='+x).then(r=>r.json()).then(show).catch(()=>{})}
 let hold=null;
 function press(d){c('hold&d='+d);clearInterval(hold);hold=setInterval(()=>c('hold&d='+d),150)}
@@ -469,10 +479,10 @@ for(const[id,d]of[['up',1],['dn',-1]]){const b=$(id);b.onpointerdown=e=>{e.preve
 document.addEventListener('visibilitychange',rel);
 function show(s){
  $('h').textContent=s.homed?s.h+(s.inch?'″':''):'rSt';
- $('st').textContent=s.err?('Σφάλμα E'+String(s.err).padStart(2,'0')+(s.err==5?': σύγκρουση':': το μοτέρ δεν γύρισε')):s.hot?'Ξεκούραση μοτέρ (HOt)':s.locked?'Κλειδωμένο':!s.homed?'Πάτα Reset στις ρυθμίσεις ή ▼ στο γραφείο':s.moving?'Κινείται…':'';
- $('lk').textContent=s.locked?'Ξεκλείδωμα':'Κλείδωμα';$('sv').textContent=s.sens;if(document.activeElement!==$('sens'))$('sens').value=s.sens;
- $('ip').textContent='Διεύθυνση: '+s.ip;
- let m='';s.mem.forEach((v,i)=>{m+=`<div class="mem"><button onclick="c('go&i=${i}')">Μνήμη ${i+1}${v>0?' · '+v:''}</button><button class="save" onclick="if(confirm('Αποθήκευση του τωρινού ύψους στη μνήμη ${i+1};'))c('save&i=${i}')">Αποθήκευση</button></div>`});
+ $('st').textContent=s.err?T('Σφάλμα E','Error E')+String(s.err).padStart(2,'0')+(s.err==5?T(': σύγκρουση',': collision'):T(': το μοτέρ δεν γύρισε',": the motor didn't turn")):s.hot?T('Ξεκούραση μοτέρ (HOt)','Motor cooling down (HOt)'):s.locked?T('Κλειδωμένο','Locked'):!s.homed?T('Πάτα Reset στις ρυθμίσεις ή ▼ στο γραφείο','Press Reset in the settings or ▼ on the desk'):s.moving?T('Κινείται…','Moving…'):'';
+ $('lk').textContent=s.locked?T('Ξεκλείδωμα','Unlock'):T('Κλείδωμα','Lock');$('sv').textContent=s.sens;if(document.activeElement!==$('sens'))$('sens').value=s.sens;
+ $('ip').textContent=T('Διεύθυνση: ','Address: ')+s.ip;
+ let m='';s.mem.forEach((v,i)=>{m+=`<div class="mem"><button onclick="c('go&i=${i}')">${T('Μνήμη','Preset')} ${i+1}${v>0?' · '+v:''}</button><button class="save" onclick="if(confirm(T('Αποθήκευση του τωρινού ύψους στη μνήμη ${i+1};','Save the current height to preset ${i+1}?')))c('save&i=${i}')">${T('Αποθήκευση','Save')}</button></div>`});
  if($('mems').dataset.v!==m){$('mems').innerHTML=m;$('mems').dataset.v=m}
 }
 setInterval(()=>{if(!hold)c('ping')},700);c('ping');
@@ -549,24 +559,24 @@ void startAp() {
   WiFi.mode(cfg.ssid[0] ? WIFI_AP_STA : WIFI_AP);
   WiFi.softAP(AP_SSID, AP_PASS);
   apOn = true;
-  Serial.printf("WiFi \"%s\" (κωδικός %s): άνοιξε http://%s\n", AP_SSID, AP_PASS, WiFi.softAPIP().toString().c_str());
+  Serial.printf(TR("WiFi \"%s\" (κωδικός %s): άνοιξε http://%s\n", "WiFi \"%s\" (password %s): open http://%s\n"), AP_SSID, AP_PASS, WiFi.softAPIP().toString().c_str());
 }
 volatile uint8_t wifiFail = 0;   // γιατί απέτυχε τελευταία φορά η σύνδεση στο WiFi (0 = δεν απέτυχε)
 void wifiScan() {
-  if (mv.mode != IDLE) { Serial.println("Πρώτα σταμάτα την κίνηση."); return; }   // η αναζήτηση κρατάει λίγα δευτ.
+  if (mv.mode != IDLE) { Serial.println(TR("Πρώτα σταμάτα την κίνηση.", "Stop the movement first.")); return; }   // η αναζήτηση κρατάει λίγα δευτ.
   bool retry = cfg.ssid[0] && WiFi.status() != WL_CONNECTED;
   if (retry) { WiFi.disconnect(); delay(200); }   // όσο προσπαθεί να συνδεθεί δεν γίνεται αναζήτηση
   int n = WiFi.scanNetworks();
-  Serial.printf("Δίκτυα που πιάνω: %d\n", n < 0 ? 0 : n);
+  Serial.printf(TR("Δίκτυα που πιάνω: %d\n", "Networks in range: %d\n"), n < 0 ? 0 : n);
   bool seen = false;
   for (int i = 0; i < n; i++) {
     bool mine = WiFi.SSID(i) == cfg.ssid;
     seen |= mine;
-    Serial.printf("  %-32s %d dBm, κανάλι %d%s\n", WiFi.SSID(i).c_str(), (int)WiFi.RSSI(i), (int)WiFi.channel(i), mine ? "  <- αυτό ζητάω" : "");
+    Serial.printf(TR("  %-32s %d dBm, κανάλι %d%s\n", "  %-32s %d dBm, channel %d%s\n"), WiFi.SSID(i).c_str(), (int)WiFi.RSSI(i), (int)WiFi.channel(i), mine ? TR("  <- αυτό ζητάω", "  <- looking for this one") : "");
   }
   WiFi.scanDelete();
-  if (cfg.ssid[0] && !seen) Serial.printf("Το \"%s\" ΔΕΝ είναι στη λίστα.\n", cfg.ssid);
-  if (wifiFail) Serial.printf("Τελευταία αποτυχία: %s (%d)\n", WiFi.disconnectReasonName((wifi_err_reason_t)wifiFail), wifiFail);
+  if (cfg.ssid[0] && !seen) Serial.printf(TR("Το \"%s\" ΔΕΝ είναι στη λίστα.\n", "\"%s\" is NOT in the list.\n"), cfg.ssid);
+  if (wifiFail) Serial.printf(TR("Τελευταία αποτυχία: %s (%d)\n", "Last failure: %s (%d)\n"), WiFi.disconnectReasonName((wifi_err_reason_t)wifiFail), wifiFail);
   if (retry) WiFi.begin(cfg.ssid, cfg.pass);
 }
 void setupWifi() {
@@ -582,7 +592,7 @@ void setupWifi() {
     WiFi.mode(WIFI_STA);
     WiFi.begin(cfg.ssid, cfg.pass);
     staTried = true; wifiStartMs = millis();
-    Serial.printf("Σύνδεση στο WiFi \"%s\"...\n", cfg.ssid);
+    Serial.printf(TR("Σύνδεση στο WiFi \"%s\"...\n", "Joining WiFi \"%s\"...\n"), cfg.ssid);
   } else startAp();
   web.on("/", []() { web.send_P(200, "text/html; charset=utf-8", PAGE); });
   web.on("/api/c", handleCmd);
@@ -595,13 +605,13 @@ void updateWifi(uint32_t now) {
   if (staTried && !announced && WiFi.status() == WL_CONNECTED) {
     announced = true;
     MDNS.begin(MDNS_NAME);
-    Serial.printf("WiFi OK: άνοιξε http://%s ή http://%s.local\n", WiFi.localIP().toString().c_str(), MDNS_NAME);
+    Serial.printf(TR("WiFi OK: άνοιξε http://%s ή http://%s.local\n", "WiFi OK: open http://%s or http://%s.local\n"), WiFi.localIP().toString().c_str(), MDNS_NAME);
     // Το τελευταίο νούμερο της διεύθυνσης στην οθόνη για 10 δευτ., π.χ. "-37"
     int o = WiFi.localIP()[3];
     showMsg(L_DASH, o >= 100 ? disp.encodeDigit(o / 100) : 0, o >= 10 ? disp.encodeDigit(o / 10 % 10) : 0, disp.encodeDigit(o % 10), 10000);
   }
   if (staTried && !announced && !apOn && now - wifiStartMs > WIFI_TRY_MS) {
-    Serial.println("Δεν συνδέθηκε στο WiFi του σπιτιού. Ανοίγω το δικό μου.");
+    Serial.println(TR("Δεν συνδέθηκε στο WiFi του σπιτιού. Ανοίγω το δικό μου.", "Could not join the home WiFi. Opening my own."));
     startAp();
   }
 }
@@ -609,7 +619,7 @@ void updateWifi(uint32_t now) {
 // ======================= Serial =======================
 int32_t calStart = 0;
 void printStatus() {
-  Serial.printf("Ύψος %.1f mm | pos %d | ppm %.3f | reset %d | όρια %d-%d | μνήμες %d %d %d %d\n",
+  Serial.printf(TR("Ύψος %.1f mm | pos %d | ppm %.3f | reset %d | όρια %d-%d | μνήμες %d %d %d %d\n", "Height %.1f mm | pos %d | ppm %.3f | reset %d | limits %d-%d | presets %d %d %d %d\n"),
     posToMm(readPos()), readPos(), cfg.pulsesPerMm, cfg.homed, cfg.limLowMm, cfg.limHighMm,
     cfg.memMm[0], cfg.memMm[1], cfg.memMm[2], cfg.memMm[3]);
   Serial.printf("invert %d | hallInv %d | sens %d | run %.0f s | hot %d | err E%02d | wifi %s\n",
@@ -636,14 +646,14 @@ void handleSerial() {
     else if (cmd == "jog down") startMove(-1, TARGET, readPos() - (int32_t)(30 * cfg.pulsesPerMm));
     else if (cmd == "invert") {
       cfg.motorInvert = !cfg.motorInvert; cfg.hallInvert = !cfg.hallInvert; cfg.homed = false; saveConfig();
-      Serial.println("Αντιστροφή φοράς. Κάνε ξανά reset (home).");
+      Serial.println(TR("Αντιστροφή φοράς. Κάνε ξανά reset (home).", "Direction reversed. Reset again (home)."));
     }
     else if (cmd.startsWith("sens ")) { cfg.sens = constrain((int)cmd.substring(5).toInt(), 0, 8); saveConfig(); }
     else if (cmd == "inches") { cfg.inches = true; saveConfig(); }
     else if (cmd == "cm")     { cfg.inches = false; saveConfig(); }
     else if (cmd == "lock")   { cfg.locked = true; saveConfig(); }
     else if (cmd == "unlock") { cfg.locked = false; saveConfig(); }
-    else if (cmd == "cal start") { calStart = readPos(); Serial.println("Κίνησε το γραφείο και μέτρα πόσα mm."); }
+    else if (cmd == "cal start") { calStart = readPos(); Serial.println(TR("Κίνησε το γραφείο και μέτρα πόσα mm.", "Move the desk and measure how many mm it moved.")); }
     else if (cmd.startsWith("cal ")) {
       float mm = cmd.substring(4).toFloat();
       int32_t d = abs(readPos() - calStart);
@@ -651,7 +661,7 @@ void handleSerial() {
         float h = posToMm(readPos());
         cfg.pulsesPerMm = d / mm; writePos(mmToPos(h)); saveConfig();
         Serial.printf("pulsesPerMm = %.3f\n", cfg.pulsesPerMm);
-      } else Serial.println("Πολύ μικρή κίνηση.");
+      } else Serial.println(TR("Πολύ μικρή κίνηση.", "The movement is too small."));
     }
     else if (cmd.startsWith("height ")) { writePos(mmToPos(cmd.substring(7).toFloat())); cfg.homed = true; saveConfig(); }
     else if (cmd.startsWith("min ")) { cfg.minMm = cmd.substring(4).toInt(); saveConfig(); }
@@ -659,8 +669,8 @@ void handleSerial() {
     else if (cmd == "limits reset") { cfg.limLowMm = cfg.minMm; cfg.limHighMm = cfg.maxMm; saveConfig(); }
     else if (cmd == "wifi scan") wifiScan();
     else if (cmd == "wifi reset") { cfg.ssid[0] = 0; cfg.pass[0] = 0; saveConfig(); hardStop(); ESP.restart(); }
-    else if (cmd == "factory") { cfg = Config(); saveConfig(); Serial.println("Επαναφορά ρυθμίσεων."); }
-    else Serial.println("Άγνωστη εντολή, γράψε help");
+    else if (cmd == "factory") { cfg = Config(); saveConfig(); Serial.println(TR("Επαναφορά ρυθμίσεων.", "Settings restored.")); }
+    else Serial.println(TR("Άγνωστη εντολή, γράψε help", "Unknown command, type help"));
   }
 }
 
@@ -687,7 +697,7 @@ void setup() {
   disp.setBrightness(4);
   lastLoopMs = millis();
   setupWifi();
-  Serial.println("Desk controller v3 έτοιμος. Γράψε help.");
+  Serial.println(TR("Desk controller v3 έτοιμος. Γράψε help.", "Desk controller v3 ready. Type help."));
   printStatus();
 }
 
