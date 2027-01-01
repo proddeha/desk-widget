@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1630 1180" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="1630" height="1180" viewBox="0 0 1630 1180" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
 <title id="t">Wiring diagram of the ESP32 standing desk controller</title>
 <desc id="d">A 29 volt desk power supply feeds a Cytron MD13S motor driver and an LM2596 converter through a fuse and two bridge rectifiers. An ESP32 drives the MD13S and reads the motor's hall sensor, two buttons and a TM1637 display.</desc>
 <rect width="1630" height="1180" rx="16" fill="#fff"/>
